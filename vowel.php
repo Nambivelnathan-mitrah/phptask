@@ -28,7 +28,6 @@
     }else{
     echo "$ch is not Vowel";
     }
-    echo "";
     }
     ?>
 </body>
