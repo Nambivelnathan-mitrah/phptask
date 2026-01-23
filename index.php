@@ -11,7 +11,7 @@ $showerror=false;
 
     if ($_username === 'admin' and $_password === 'admin@123'){
 
-    header('Location:demo.php');
+    header('Location:dashboard.php');
     }else{
       $showerror=true;
       
