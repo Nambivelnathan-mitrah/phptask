@@ -31,19 +31,21 @@
     border-radius:8px;
     cursor:pointer;
     z-index:1000;
+
 }
 .sidebar{
     position:fixed;
     top:0;
-    left:-180px;
-    width:180px;
+    width:180px; 
     height:100vh;
     background:#4c4ea3;
     padding:80px 25px 25px;
     transition:0.4s;
+
 }
 #toggle:checked ~ .sidebar{
-    left:0;
+    left:-180px;
+    width:180px; 
 }
 .sidebar h2{
     color:#fff;
@@ -52,6 +54,7 @@
 }
 .sidebar ul{
     list-style:none;
+
 }
 .sidebar ul li{
     margin:25px 0;
@@ -84,10 +87,10 @@ ul li i {
     transition:0.4s;
 }
 #toggle:checked ~ .main{
-    margin-left:180px;
+   left:-180px;
 }
 .main{
-    padding-left: 18px;
+    padding-left: 180px;
 }
 .main h1{
     font-size:30px;
