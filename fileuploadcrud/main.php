@@ -1,27 +1,19 @@
 <?php
-include "config.php";
-$msg="";
+ include "config.php";
 
-if(isset($_POST['upload'])){
-    $Name = $_POST['name'];
-    $File_name = $_FILES['file']['name'];
-    $tmp_name = $_FILES['file']['tmp_name'];
+  if(isset($_POST['upload'])){
+    $username = $_POST['name'];
+    $filename = $_FILES['file']['name'];
+    $tempname = $_FILES['file']['tmp_name'];
     $unique_name = uniqid();
-    $folders = "uploads/". $unique_name; 
+    $folder = "uploads/".$filename;
 
-    if(move_uploaded_file($tmp_name,$folders)){
-        $sql = "INSERT INTO files(name, Unique_id, File_name) VALUES('$Name','$unique_name','$folders')";
+    move_uploaded_file($tempname, $folder);
 
-        if(mysqli_query($conn,$sql)){
-             $msg="File Uploaded Successfully";
-        }else{
-             $msg="db_error";
-        }
-    }else{
-            $msg="fail";
-        }
-    }
+    mysqli_query($conn, "INSERT INTO files (name, Unique_id, file_name) VALUES ('$username','$unique_name','$filename')");
 
+    header("Location: view.php");
+}
 ?>
 
 <!DOCTYPE html>
@@ -140,7 +132,7 @@ if(isset($_POST['upload'])){
         <input type="file"  name="file"  id="file"  required>
         
           <small id="fileError" class="error"></small>   
-       <div class="msg"><?php if($msg) echo "$msg"?></div>
+      
         <button type="submit" name="upload" >Upload</button>
         <br>
         <br>
@@ -168,10 +160,7 @@ function validateForm(){
         nameError.textContent = "Name is required";
         isValid = false;
     }
-    else if(!namePattern.test(name)){
-        nameError.textContent = "Only letters allowed";
-        isValid = false;
-    }
+
 
     // File validation
     if(file){
