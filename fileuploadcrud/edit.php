@@ -1,32 +1,29 @@
 <?php
 include "config.php";
-$id=$_GET['id'] ?? 0;
-
-$result=mysqli_query($conn,"SELECT*from files where Id='$id'");
-$row=mysqli_fetch_assoc($result);
+$id = $_GET['id'];
+$data = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM files WHERE id=$id"));
 
 if(isset($_POST['update'])){
-   
-    $name=$_POST['name'];
-    $old_file=$_POST['File_name'];
 
-    if($_FILES['file']['name'] != ""){
-    $new_file = $_FILES['file']['name'];
-    $tmp_name = $_FILES['file']['tmp_name'];
+    $id = $_POST['id'];
+    $name = $_POST['name'];
+    $oldfile = $_POST['old_file'];
 
-    move_uploaded_file($tmp_name,"uploads/".$new_file);
-    
-    if(file_exists("uploads/".$old_file)){
-    unlink("uploads/".$old_file);}
+    if($_FILES['newfile']['name'] != ""){
 
-    mysqli_query($conn,"UPDATE files set Name='$name',File_name='$new_file' where Id='$id'");
-    header("Location: view.php");
-    }else{
-          mysqli_query($conn,"UPDATE files set Name='$name', where Id='$id'");
+        $newname = $_FILES['newfile']['name'];
+        $tempname = $_FILES['newfile']['tmp_name'];
+        $folder = "uploads/".$newname;
+
+        unlink("uploads/".$oldfile);
+        move_uploaded_file($tempname, $folder);
+
+        mysqli_query($conn, "UPDATE files SET name='$name', file_name='$newname' WHERE id=$id");
+    } else {
+        mysqli_query($conn, "UPDATE files SET name='$name' WHERE id=$id");
     }
-    header("Location: view.php");
-    exit();
 
+    header("Location: view.php");
 }
 
 ?>
@@ -74,39 +71,36 @@ if(isset($_POST['update'])){
             display:block;
             margin-bottom:1px;
             margin-top:18px;
-            font-weight:600;
-           
+            font-weight:600;           
         }
         input[type="text"],input[type="file"]{
             background:transparent;
-            width:100%;
+            width:95%;
             padding:10px;
             font-size:16px;
-            border:1px solid #ccc;
+            border:1.3px solid #030303;
             border-radius:6px;
             margin-bottom:1px;
             margin-top:10px;  
         }
-
-        button{
-            width:100%;
-            margin-top:40px;
-            padding:13px;
+        button{           
+            margin-top:4px;
+            padding:8px 16px;
             background:#000404;
             color:#F4F4F4;
             opacity:1px;
-            border-radius:40px;
-            margin-bottom:20px;
+            border-radius:6px;
+            margin-bottom:2px;
             cursor:pointer;
-            font-size:18px;
+            font-size:18px;     
         }
         p{
             color: #4AB1D4;
             font-size:18px;
-            margin-bottom:20px;
+            margin-bottom:10px;   
             background-color:#000404;
-            padding:20px;
-            border-radius:40px;
+            padding:16px;
+            border-radius:14px;
         }
         input[type="file"]{
             padding:8px;
@@ -119,27 +113,52 @@ if(isset($_POST['update'])){
         input{
             display:block;
             padding:8px;
+        }
+        button a{
+            text-decoration:none;
+            color:black;           
+        }
+        .button{
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:10px;
             margin-top:40px;
+            margin-bottom:40px;
+        }
+        .color-btn{
+            background:transparent;
+            padding:8px 16px;
+            text-decoration:none;
+            border-radius:6px;
         }
     </style>
 </head>
 <body>
     <div class="card">
-        <h2>Edit</h2>
-        <form action="" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
-            <label>Enter Name :</label>
-                <input type="text" name="name" id="name" values="<?php echo $name ?>"  required>
-                <small id="nameError" class="error"></small><br>
-        
-             <label>Your Previous File :</label>
-            <p ><?php echo $row['File_name']?><br></p>
-                   
-             <label>New File Upload:</label>
-                <input type="file" name="file" id="file" required>
-                <small id="fileError" class="error"></small>
+        <h2>Update Your Details</h2>
 
-            <button type="submit" name="update"> Update </button>      
-        </form>
+     <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+        <div class="userinput">
+           <input type="hidden" name="id" value="<?php echo $data['Id']; ?>">
+           <input type="hidden" name="old_file" value="<?php echo $data['File_name']; ?>">
+
+           <label>Username:</label>
+             <input type="text" name="name" id="name" value="<?php echo $data['Name']; ?>" >
+                <small id="nameError" class="error"></small><br>
+    
+            <p>Previous File: <?php echo $data['File_name']?><br></p><br>
+
+           <label>Upload New File:</label>
+             <input type="file" id="file" name="newfile">
+                <small id="fileError" class="error"></small>
+        </div>
+
+        <div class="button">
+          <button type="submit" name="update">Update</button>
+            <button type="submit" class="color-btn"><a href="view.php" >Cancel</a></button>
+        </div>
+     </form>
     </div>
 
     <script>
@@ -157,21 +176,17 @@ if(isset($_POST['update'])){
 
     let isValid = true;
 
-    // Name validation (letters only)
+    // Name validation 
     let namePattern = /^[A-Za-z ]+$/;
     if(name === ""){
         nameError.textContent = "Name is required";
-        isValid = false;
-    }
-    else if(!namePattern.test(name)){
-        nameError.textContent = "Only letters allowed";
         isValid = false;
     }
 
     // File validation
     if(file){
 
-        let maxSize = 5 * 1024 * 1024; // 5MB
+        let maxSize = 5 * 1024 * 1024; 
         if(file.size > maxSize){
             fileError.textContent = "File must be less than 5MB";
             isValid = false;
