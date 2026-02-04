@@ -35,11 +35,10 @@ if(isset($_POST['login'])){
             box-sizing:border-box;
         }
         body{
-            background:linear-gradient(to right,#6975DE,#705FBE);
-          
+            background:linear-gradient(to right,#6975DE,#705FBE);         
         }
         .box{
-            padding-top:40px;
+            padding-top:5%;
             width: 100%;
             border-radius:10px;
             display:flex;
@@ -49,12 +48,13 @@ if(isset($_POST['login'])){
         .login-box {
             background:#F8F7FC;
             min-width:26%;
-            padding: 40px;
+            
+            padding: 36px;
             border-radius: 10px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
         }
         h2{
-            font-size:37px;
+            font-size:35px;
             font-weight:600;
             text-align:center;
             margin-bottom:10px;
@@ -64,7 +64,7 @@ if(isset($_POST['login'])){
             color:grey;
             font-weight:normal;          
             text-align:center;
-            margin-bottom:40px;
+            margin-bottom:36px;
         }
         label{
             font-size:16px;
@@ -81,9 +81,9 @@ if(isset($_POST['login'])){
         button{
             width:100%;
             padding:15px;
-            font-size:20px;
+            font-size:16px;
             font-weight:600;
-            margin-top:40px;
+            margin-top:20px;
             border-radius:14px;
             cursor:pointer;
             background:linear-gradient(to right,#6975DE,#705FBE);
@@ -101,18 +101,16 @@ if(isset($_POST['login'])){
             display:flex;
             justify-content:center;
             align-items:center;
-    
             font-size:12px;
-            margin-top:14px;
-           
+            margin-top:12px;
             width:100%;
             padding:15px;
             border-radius:7px;
             border:1px solid #EAEAE5;
         }
         .logo {
-            width: 100px;
-            height: 100px;
+            width: 90px;
+            height: 90px;
             padding: 20px;
             margin: 0 auto;
             border-radius: 90%;
@@ -121,7 +119,7 @@ if(isset($_POST['login'])){
         }
         img {
             margin: 0 auto;
-            width: 60px;
+            width: 50px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -143,18 +141,18 @@ if(isset($_POST['login'])){
             outline: none;
             font-size: 14px;
             margin:10px 0;
-            margin-bottom:30px;  
+            margin-bottom:18px;  
         } 
         .icon {
            position: absolute;
            left: 12px;
-           top: 50%;
+           top: 54%;
            transform: translateY(-50%);
            color: #6975DE;
         }
         span {
            text-align: center;
-           margin-top:40px;
+           margin-top:10px;
            font-size: 15px;
         }
         .para-2 {
@@ -166,11 +164,11 @@ if(isset($_POST['login'])){
             justify-content: center;
         }
         .para-2 a {
-              color: #49c1a2;
+            color: #49c1a2;
         }
         #icon{
-              color: #6975DE;
-              padding-right:20px;
+            color: #6975DE;
+            padding-right:20px;
         }
     </style>
 </head>
