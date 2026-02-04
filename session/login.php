@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 include "config.php";
@@ -12,7 +13,7 @@ if(isset($_POST['login'])){
         $_SESSION['user'] = $username;
         $_SESSION['start'] = time();
         $_SESSION['expire'] = $_SESSION['start'] + (2 * 60); 
-        header("Location: home.php");
+        header("Location:dashboard.php");
     } else {
         $error = "Invalid Login !";
     }
