@@ -74,10 +74,10 @@
             width:100%;
             font-weight:600;           
         }
-          button{
+        button{
             font-size:16px;
             width:100%;
-            margin-top:10px;
+            margin-top:20px;
             padding:10px;
             background:#000404;
             color:#F4F4F4;
@@ -87,13 +87,13 @@
         p a{
             color:#000404;
         }
-         label{
+        label{
             font-size:16px;
             display:block;
             margin-bottom:9px;
             margin-top:18px;
             font-weight:600;
-            color:#F4F4F4;
+            
         }
         ::placeholder {
            color:#000404;
@@ -119,28 +119,32 @@
             padding:8px;
             margin-top:40px;
         }
-
+        span{
+            color:red;
+        }
         </style>
 </head>
 <body>
 
     <div class="main">
-    <h2>File Upload System</h2>
-    <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
-        <input type="text" name="name"   placeholder="Enter Name"  id="name" required>
-        <small id="nameError" class="error"></small><br>
-        <input type="file"  name="file"  id="file"  required>
+      <h2>File Upload System</h2>
+        <form action="" method="POST" enctype="multipart/form-data" onsubmit="return validateForm()">
+         <label >Username <span>*</span></label>
+         <input type="text" name="name"   placeholder="Enter Name"  id="name" required>
+         <small id="nameError" class="error"></small><br>
+          <label >Upload Files <span>*</span></label>
+           <input type="file"  name="file"  id="file" required ><br>
         
-          <small id="fileError" class="error"></small>   
+          <small id="fileError" class="error"></small>  
       
-        <button type="submit" name="upload" >Upload</button>
-        <br>
-        <br>
-        <p ><a href="view.php" >File Details</a></p>  
-    </form>
+          <button type="submit" name="upload" >Upload</button>
+         <br>
+         <br>
+         <p ><a href="view.php" >File Details</a></p>  
+        </form>
     </div>
     <script>
-function validateForm(){
+    function validateForm(){
 
     let name = document.getElementById("name").value.trim();
     let fileInput = document.getElementById("file");
@@ -160,7 +164,7 @@ function validateForm(){
         nameError.textContent = "Name is required";
         isValid = false;
     }
-
+     
 
     // File validation
     if(file){
