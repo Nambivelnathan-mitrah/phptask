@@ -216,3 +216,8 @@ echo $row['mobile'];
 use App\Models\User as UserModel;
 
 $user = new UserModel($_POST);
+
+
+
+
+nambivelnathan....
