@@ -1,0 +1,218 @@
+Project Structure
+project
+  index.php(Form page)
+  process.php Convert + store
+    home.php         
+    profile.php      
+    logout.php
+ 1. index.php (Main Form Page)
+<?php session_start(); ?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Form</title>
+</head>
+<body>
+
+<h2>Enter Details</h2>
+
+<form action="process.php" method="POST">
+    Username: <input type="text" name="username" required><br><br>
+    Phone Number: <input type="text" name="phone_number" required><br><br>
+    <button type="submit">Submit</button>
+</form>
+
+</body>
+</html>
+2. process.php (Convert Names Here )
+<?php
+session_start();
+
+// Getting original fields
+$username = $_POST['username'];
+$phone    = $_POST['phone_number'];
+
+// Converting field names
+$_SESSION['name']   = $username;   // username → name
+$_SESSION['mobile'] = $phone;      // phone_number → mobile
+
+header("Location: home.php");
+exit();
+?>
+
+ 3. home.php (Reflected Here)
+<?php
+session_start();
+if (!isset($_SESSION['name'])) {
+    header("Location: index.php");
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home</title>
+</head>
+<body>
+
+<h2>Home Page</h2>
+
+Name: <?php echo $_SESSION['name']; ?><br>
+Mobile: <?php echo $_SESSION['mobile']; ?><br><br>
+
+<a href="profile.php">Go to Profile</a><br>
+<a href="logout.php">Logout</a>
+
+</body>
+</html>
+
+ 4. profile.php (Also Reflected Automatically)
+<?php
+session_start();
+if (!isset($_SESSION['name'])) {
+    header("Location: index.php");
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile</title>
+</head>
+<body>
+
+<h2>Profile Page</h2>
+
+Welcome, <?php echo $_SESSION['name']; ?>!<br>
+Your Mobile Number is <?php echo $_SESSION['mobile']; ?><br><br>
+
+<a href="home.php">Back to Home</a>
+
+</body>
+</html>
+
+ 5. logout.php
+<?php
+session_start();
+session_destroy();
+header("Location: index.php");
+exit();
+?>
+
+ How This Works
+Original Field	Converted Field	Used Everywhere
+username	name	$_SESSION['name']
+phone_number	mobile	$_SESSION['mobile']
+
+So if tomorrow you change:
+
+$_SESSION['full_name']
+$_SESSION['contact_no']
+
+
+
+
+-------------------------------
+
+
+
+
+ 
+Original	Alias (Used Everywhere)
+username	name
+phone_number	mobile
+
+We will apply every type of alias PHP offers to this.
+
+ DATA MAPPING ALIAS (Application Level)
+
+Convert field names once → use everywhere.
+
+process.php
+session_start();
+
+$_SESSION['name']   = $_POST['username'];      // alias
+$_SESSION['mobile'] = $_POST['phone_number'];  // alias
+
+
+ This is logical alias
+ Used in real projects
+
+ VARIABLE REFERENCE ALIAS (&)
+
+Make alias variables pointing to session data.
+
+home.php
+session_start();
+
+$name   = &$_SESSION['name'];     // alias reference
+$mobile = &$_SESSION['mobile'];
+
+$name = "Updated Nambi";  // Changes session too
+
+
+Now all pages see updated value.
+
+ ARRAY KEY ALIAS
+
+Create a mapping array.
+
+$fieldAlias = [
+    'username' => 'name',
+    'phone_number' => 'mobile'
+];
+
+$user[$fieldAlias['username']] = $_POST['username'];
+$user[$fieldAlias['phone_number']] = $_POST['phone_number'];
+
+
+Change alias in one place → whole project updates.
+
+OBJECT PROPERTY ALIAS
+
+Use object to standardize names.
+
+class User {
+    public $name;
+    public $mobile;
+
+    function __construct($data) {
+        $this->name   = $data['username'];      // alias
+        $this->mobile = $data['phone_number'];  // alias
+    }
+}
+
+$user = new User($_POST);
+
+ FUNCTION NAME ALIAS
+
+Create wrapper function.
+
+function getName() {
+    return $_SESSION['name'];
+}
+
+function getMobile() {
+    return $_SESSION['mobile'];
+}
+
+
+Now pages use:
+
+echo getName();
+echo getMobile();
+
+DATABASE ALIAS
+SELECT username AS name, phone_number AS mobile FROM users;
+
+
+PHP side:
+
+echo $row['name'];
+echo $row['mobile'];
+ NAMESPACE / CLASS ALIAS
+use App\Models\User as UserModel;
+
+$user = new UserModel($_POST);
