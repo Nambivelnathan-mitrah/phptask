@@ -7,8 +7,6 @@ $data = $_SESSION['user_data'] = [
       "number" => "9878654523"
 ];
 $finalData = applyAlias($data);
-
-
 ?>
 
 <!DOCTYPE html>
@@ -21,7 +19,7 @@ $finalData = applyAlias($data);
 </head>
 
 <div class="container">
-                <h2>Table 2 - Profile</h2>
+    <h2>Table 2 - Profile</h2>
 <table border=1 cellpadding=15 cellspacing=5>
 
 <tr>
