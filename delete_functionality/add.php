@@ -21,7 +21,7 @@ if(isset($_POST['submit'])) {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-     <div class="edit_main">
+     <div class="main">
 
     <form method="POST">
           <h2>Add User</h2>
@@ -34,8 +34,8 @@ if(isset($_POST['submit'])) {
 
         <label>Phone:</label><br>
         <input type="text" name="phone" required><br><br>
-          <div class="update">
-        <button type="submit" name="submit" class="update-btn">Add User</button>
+          <div class="submit">
+        <button type="submit" name="submit" class="submit-btn">Add User</button>
           </div>
           <p> <a href="index.php">Go to List</a></p>
     </form>

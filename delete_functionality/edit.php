@@ -15,7 +15,7 @@ $row = mysqli_fetch_assoc($result);
 </head>
 <body>
 
- <div class="edit_main">
+ <div class="main">
 <form action="update.php" method="POST">
 
  <h3>Edit User</h3>
@@ -30,14 +30,12 @@ $row = mysqli_fetch_assoc($result);
 
     <label>Phone:</label><br>
     <input type="text" name="phone" value="<?php echo $row['phone']; ?>" ><br><br>
-<div class="update">
-    <button type="submit" name="update" class="update-btn">Update</button>
+    <div class="submit">
+    <button type="submit" name="update" class="submit-btn">Update</button>
   </div>
 
 <p><a href="index.php">Back to List</a></p>
 </form>
   </div>
-
-
 </body>
 </html>
