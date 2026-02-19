@@ -33,15 +33,11 @@ $result = mysqli_query($conn, $query);
             <tr>
                 <td><?php echo $row['id']; ?></td>
                 <td><?php echo $row['name']; ?></td>
-                 <td><?php echo $row['email']; ?></td>
+                <td><?php echo $row['email']; ?></td>
                 <td><?php echo $row['phone']; ?></td>
                 <td>
-<a class="edit" href="edit.php?id=<?php echo $row['id']; ?>"><span class="fa fa-pen-to-square" id="icon"></a>
-                    <a class="delete-btn" 
-                       href="delete.php?id=<?php echo $row['id']; ?>" 
-                       onclick="return confirm('Are you sure?')">
-                        <span class="fa fa-trash" > 
-                    </a>
+                    <a class="edit" href="edit.php?id=<?php echo $row['id']; ?>"><span class="fa fa-pen-to-square" ></a>
+                    <a class="delete-btn" href="delete.php?id=<?php echo $row['id']; ?>" onclick="return confirm('Are you sure?')"><span class="fa fa-trash"></a>
                 </td>
             </tr>
         <?php } ?>
