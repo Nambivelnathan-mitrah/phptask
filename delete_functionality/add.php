@@ -37,7 +37,7 @@ if(isset($_POST['submit'])) {
           <div class="submit">
         <button type="submit" name="submit" class="submit-btn">Add User</button>
           </div>
-          <p> <a href="index.php">Go to List</a></p>
+          <p> <a href="index.php">Back to Main Page</a></p>
     </form>
     
 </div>

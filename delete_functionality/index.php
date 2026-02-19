@@ -14,9 +14,9 @@ $result = mysqli_query($conn, $query);
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <body>
 
-<h2>User List</h2>
+<h2>User Information</h2>
 
-<a class="add-btn" href="add.php">+ Add User</a>
+<a class="add-btn" href="add.php"><i class="fa-solid fa-circle-plus"></i> Add User</a>
 <br><br>
 
 <table border=1 cellpadding=10>

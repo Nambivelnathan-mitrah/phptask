@@ -34,7 +34,7 @@ $row = mysqli_fetch_assoc($result);
     <button type="submit" name="update" class="submit-btn">Update</button>
   </div>
 
-<p><a href="index.php">Back to List</a></p>
+<p><a href="index.php">Back to Main Page</a></p>
 </form>
   </div>
 </body>
