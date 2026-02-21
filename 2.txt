@@ -1,0 +1,1674 @@
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    age INT,
+    phone VARCHAR(15),
+    created_at DATE
+);
+
+index.php 
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AJAX Date Filter</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+<h2>User Records</h2>
+
+
+<input type="text" id="search" placeholder="Search name or phone">
+Start Date: <input type="date" id="start_date">
+End Date: <input type="date" id="end_date">
+
+<br><br>
+
+
+<table border="1" width="100%">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Phone</th>
+            <th>Created At</th>
+        </tr>
+    </thead>
+    <tbody id="table_data">
+        
+    </tbody>
+</table>
+
+<script>
+$(document).ready(function(){
+
+    // Load data initially
+    loadData();
+
+    // Trigger when typing or date change
+    $("#search, #start_date, #end_date").on("keyup change", function(){
+        loadData();
+    });
+
+    function loadData() {
+        var search = $("#search").val();
+        var start_date = $("#start_date").val();
+        var end_date = $("#end_date").val();
+
+        $.ajax({
+            url: "fetch.php",
+            type: "POST",
+            data: {
+                search: search,
+                start_date: start_date,
+                end_date: end_date
+            },
+            success: function(data){
+                $("#table_data").html(data);
+            }
+        });
+    }
+
+});
+</script>
+
+</body>
+</html>
+
+
+fetch.php
+<?php
+$conn = mysqli_connect("localhost", "root", "", "test_db");
+
+$search = $_POST['search'] ?? '';
+$start_date = $_POST['start_date'] ?? '';
+$end_date = $_POST['end_date'] ?? '';
+
+$sql = "SELECT * FROM users WHERE 1";
+
+//  Search filter
+if (!empty($search)) {
+    $sql .= " AND (name LIKE '%$search%' OR phone LIKE '%$search%')";
+}
+
+//Date range filter
+if (!empty($start_date) && !empty($end_date)) {
+    $sql .= " AND created_at BETWEEN '$start_date' AND '$end_date'";
+}
+
+$result = mysqli_query($conn, $sql);
+
+if(mysqli_num_rows($result) > 0){
+    while($row = mysqli_fetch_assoc($result)){
+        echo "<tr>
+                <td>{$row['name']}</td>
+                <td>{$row['age']}</td>
+                <td>{$row['phone']}</td>
+                <td>{$row['created_at']}</td>
+              </tr>";
+    }
+} else {
+    echo "<tr><td colspan='4'>No data found</td></tr>";
+}
+?>
+
+------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+1. DATABASE
+CREATE DATABASE ajax_filter;
+USE ajax_filter;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    age INT,
+    phone VARCHAR(15),
+    type VARCHAR(50),
+    created_at DATE
+);
+
+INSERT INTO users (name, age, phone, type, created_at) VALUES
+('Johnson', 42, '555-123-4567', 'Admin', '2024-04-18'),
+('Starc', 29, '444-789-1234', 'Staff', '2024-04-15'),
+('Bumrah', 36, '222-333-4444', 'Admin', '2024-04-10'),
+('Pat', 31, '666-777-8888', 'Customer', '2024-04-08'),
+('Maxwell', 45, '999-000-1111', 'Customer', '2024-04-05');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. db.php
+<?php
+$conn = mysqli_connect("localhost", "root", "", "ajax_filter");
+
+if (!$conn) {
+    die("Connection failed: " . mysqli_connect_error());
+}
+?>
+
+3. index.php
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced AJAX Filter</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        body { font-family: Arial; margin: 30px; }
+        input, select { padding: 6px; margin-right: 10px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+        th { background: #f4f4f4; }
+    </style>
+</head>
+<body>
+
+<h2>User Records</h2>
+
+<input type="text" id="search" placeholder="Search name or phone">
+
+<select id="type">
+    <option value="">All Types</option>
+    <option value="Admin">Admin</option>
+    <option value="Staff">Staff</option>
+    <option value="Customer">Customer</option>
+</select>
+
+Start Date: <input type="date" id="start_date">
+End Date: <input type="date" id="end_date">
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Phone</th>
+            <th>Type</th>
+            <th>Created At</th>
+        </tr>
+    </thead>
+    <tbody id="table_data"></tbody>
+</table>
+
+<script>
+$(document).ready(function(){
+
+    loadData();
+
+    $("#search, #type, #start_date, #end_date").on("keyup change", function(){
+        loadData();
+    });
+
+    function loadData(){
+        $.ajax({
+            url: "fetch.php",
+            type: "POST",
+            data: {
+                search: $("#search").val(),
+                type: $("#type").val(),
+                start_date: $("#start_date").val(),
+                end_date: $("#end_date").val()
+            },
+            success: function(data){
+                $("#table_data").html(data);
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>
+
+4. fetch.php
+<?php
+include 'db.php';
+
+$search     = $_POST['search'] ?? '';
+$type       = $_POST['type'] ?? '';
+$start_date = $_POST['start_date'] ?? '';
+$end_date   = $_POST['end_date'] ?? '';
+
+$sql = "SELECT * FROM users WHERE 1";
+
+if ($search != '') {
+    $sql .= " AND (name LIKE '%$search%' OR phone LIKE '%$search%')";
+}
+
+if ($type != '') {
+    $sql .= " AND type = '$type'";
+}
+
+if ($start_date != '' && $end_date != '') {
+    $sql .= " AND created_at BETWEEN '$start_date' AND '$end_date'";
+}
+
+$result = mysqli_query($conn, $sql);
+
+if(mysqli_num_rows($result) > 0){
+    while($row = mysqli_fetch_assoc($result)){
+        echo "<tr>
+                <td>{$row['name']}</td>
+                <td>{$row['age']}</td>
+                <td>{$row['phone']}</td>
+                <td>{$row['type']}</td>
+                <td>{$row['created_at']}</td>
+              </tr>";
+    }
+} else {
+    echo "<tr><td colspan='5'>No records found</td></tr>";
+}
+?>
+
+
+
+
+
+
+
+
+
+
+
+
+
+------------------------------------------------
+
+
+
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    age INT,
+    phone VARCHAR(15),
+    created_at DATE
+);
+
+index.php 
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AJAX Date Filter</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+<h2>User Records</h2>
+ Filters -->
+<input type="text" id="search" placeholder="Search name or phone">
+Start Date: <input type="date" id="start_date">
+End Date: <input type="date" id="end_date">
+
+<br><br>
+
+<!--  Table -->
+<table border="1" width="100%">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Phone</th>
+            <th>Created At</th>
+        </tr>
+    </thead>
+    <tbody id="table_data">
+        <!-- Data comes here -->
+    </tbody>
+</table>
+
+<script>
+$(document).ready(function(){
+
+    // Load data initially
+    loadData();
+
+    // Trigger when typing or date change
+    $("#search, #start_date, #end_date").on("keyup change", function(){
+        loadData();
+    });
+
+    function loadData() {
+        var search = $("#search").val();
+        var start_date = $("#start_date").val();
+        var end_date = $("#end_date").val();
+
+        $.ajax({
+            url: "fetch.php",
+            type: "POST",
+            data: {
+                search: search,
+                start_date: start_date,
+                end_date: end_date
+            },
+            success: function(data){
+                $("#table_data").html(data);
+            }
+        });
+    }
+
+});
+</script>
+
+</body>
+</html>
+
+
+fetch.php
+<?php
+$conn = mysqli_connect("localhost", "root", "", "test_db");
+
+$search = $_POST['search'] ?? '';
+$start_date = $_POST['start_date'] ?? '';
+$end_date = $_POST['end_date'] ?? '';
+
+$sql = "SELECT * FROM users WHERE 1";
+
+// Search filter
+if (!empty($search)) {
+    $sql .= " AND (name LIKE '%$search%' OR phone LIKE '%$search%')";
+}
+
+// Date range filter
+if (!empty($start_date) && !empty($end_date)) {
+    $sql .= " AND created_at BETWEEN '$start_date' AND '$end_date'";
+}
+
+$result = mysqli_query($conn, $sql);
+
+if(mysqli_num_rows($result) > 0){
+    while($row = mysqli_fetch_assoc($result)){
+        echo "<tr>
+                <td>{$row['name']}</td>
+                <td>{$row['age']}</td>
+                <td>{$row['phone']}</td>
+                <td>{$row['created_at']}</td>
+              </tr>";
+    }
+} else {
+    echo "<tr><td colspan='4'>No data found</td></tr>";
+}
+?>
+
+
+
+
+
+
+
+-------------------------------------------
+
+
+const jsonData = [
+  {"Name": "Alice", "Age": 30},
+  {"Name": "Bob", "Age": 25}
+];
+
+let tableHtml = "<table><thead><tr><th>Name</th><th>Age</th></tr></thead><tbody>";
+
+jsonData.forEach(item => {
+  tableHtml += `<tr><td>${item.Name}</td><td>${item.Age}</td></tr>`;
+});
+
+tableHtml += "</tbody></table>";
+
+document.getElementById("table-container").innerHTML = tableHtml;
+
+
+-----------------------------------------------
+
+[
+  {
+    "id": 1,
+    "name": "Rahul",
+    "email": "rahul@gmail.com",
+    "mobile": "9876543210",
+    "city": "Chennai",
+    "date": "2026-02-01"
+  },
+  {
+    "id": 2,
+    "name": "Priya",
+    "email": "priya@gmail.com",
+    "mobile": "8765432109",
+    "city": "Coimbatore",
+    "date": "2026-02-05"
+  },
+  {
+    "id": 3,
+    "name": "Arun",
+    "email": "arun@gmail.com",
+    "mobile": "7654321098",
+    "city": "Madurai",
+    "date": "2026-02-08"
+  },
+  {
+    "id": 4,
+    "name": "Divya",
+    "email": "divya@gmail.com",
+    "mobile": "6543210987",
+    "city": "Salem",
+    "date": "2026-02-10"
+  }
+]
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advanced AJAX Filter</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    padding:20px;
+    background:#f4f4f4;
+}
+
+input{
+    padding:6px;
+    margin:5px;
+}
+
+table{
+    width:100%;
+    border-collapse: collapse;
+    background:white;
+}
+
+th,td{
+    padding:8px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+</style>
+
+</head>
+<body>
+
+<h2>User Data with Filters (No Refresh)</h2>
+
+<!-- Global Search -->
+<input type="text" id="search" placeholder="Global Search">
+
+<!-- Date Filters -->
+Start Date:
+<input type="date" id="startDate">
+
+End Date:
+<input type="date" id="endDate">
+
+<br><br>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Mobile</th>
+<th>City</th>
+<th>Date</th>
+</tr>
+
+<!-- Column Filters -->
+<tr>
+<th><input type="text" class="columnFilter" data-column="id"></th>
+<th><input type="text" class="columnFilter" data-column="name"></th>
+<th><input type="text" class="columnFilter" data-column="email"></th>
+<th><input type="text" class="columnFilter" data-column="mobile"></th>
+<th><input type="text" class="columnFilter" data-column="city"></th>
+<th></th>
+</tr>
+
+</thead>
+
+<tbody id="tableData">
+</tbody>
+</table>
+
+<script>
+
+let originalData = [];
+
+$(document).ready(function(){
+
+    $.getJSON("data.json", function(data){
+        originalData = data;
+        renderTable(data);
+    });
+
+    // Global search
+    $("#search").on("keyup", filterData);
+
+    // Column filter
+    $(".columnFilter").on("keyup", filterData);
+
+    // Date filter
+    $("#startDate, #endDate").on("change", filterData);
+
+});
+
+
+function renderTable(data){
+
+    let rows = "";
+
+    $.each(data, function(i, user){
+        rows += `<tr>
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.mobile}</td>
+            <td>${user.city}</td>
+            <td>${user.date}</td>
+        </tr>`;
+    });
+
+    $("#tableData").html(rows);
+}
+
+
+function filterData(){
+
+    let searchValue = $("#search").val().toLowerCase();
+    let startDate = $("#startDate").val();
+    let endDate = $("#endDate").val();
+
+    let filtered = originalData.filter(function(user){
+
+        // Global search
+        let matchSearch =
+            user.name.toLowerCase().includes(searchValue) ||
+            user.email.toLowerCase().includes(searchValue) ||
+            user.mobile.includes(searchValue) ||
+            user.city.toLowerCase().includes(searchValue) ||
+            user.id.toString().includes(searchValue);
+
+        // Column filters
+        let columnMatch = true;
+
+        $(".columnFilter").each(function(){
+            let column = $(this).data("column");
+            let value = $(this).val().toLowerCase();
+
+            if(value && !user[column].toString().toLowerCase().includes(value)){
+                columnMatch = false;
+            }
+        });
+
+        // Date filter
+        let dateMatch = true;
+
+        if(startDate && user.date < startDate){
+            dateMatch = false;
+        }
+
+        if(endDate && user.date > endDate){
+            dateMatch = false;
+        }
+
+        return matchSearch && columnMatch && dateMatch;
+
+    });
+
+    renderTable(filtered);
+}
+
+</script>
+
+</body>
+</html>
+
+
+--------------------------------------------------------------------------
+
+<style>
+  table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
+
+th {
+  
+  color: white;
+  cursor: pointer;
+}
+
+td:first-child {
+  font-weight: bold;
+}
+
+td:nth-child(3), td:nth-child(4) {
+  text-transform: capitalize;
+}
+#search-input {
+  padding: 8px;
+  margin-bottom: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+#search-input:focus {
+  outline: none;
+  
+}
+#--able{
+  color:white;
+}
+</style>
+<input type="text" id="search-input" placeholder="Search ">
+<button>Search</button>
+<table id="table">
+  <thead>
+    <tr>
+      <th id="#table">Breed</th>
+      <th>Origin</th>
+      <th>Size</th>
+      <th>Temperament</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Labrador Retriever</td>
+      <td>Canada</td>
+      <td>Large</td>
+      <td>Friendly, outgoing, and active</td>
+    </tr>
+    <tr>
+      <td>German Shepherd</td>
+      <td>Germany</td>
+      <td>Large</td>
+      <td>Loyal, confident, and courageous</td>
+    </tr>
+    <tr>
+      <td>Poodle</td>
+      <td>France</td>
+      <td>Small to Large</td>
+      <td>Intelligent, elegant, and proud</td>
+    </tr>
+    <tr>
+      <td>Bulldog</td>
+      <td>England</td>
+      <td>Medium</td>
+      <td>Determined, friendly, and calm</td>
+    </tr>
+    <tr>
+      <td>Beagle</td>
+      <td>England</td>
+      <td>Small to Medium</td>
+      <td>Cheerful, determined, and friendly</td>
+    </tr>
+  </tbody>
+</table>
+<script>
+
+// Get the table element
+const table = document.querySelector('table');
+
+// Get the header row and its cells
+const headerRow = table.querySelector('thead tr');
+const headerCells = headerRow.querySelectorAll('th');
+
+// Get the table body and its rows
+const tableBody = table.querySelector('tbody');
+const tableRows = tableBody.querySelectorAll('tr');
+
+// Initialize sort order for each column
+let sortOrders = Array.from(headerCells).map(() => null);
+
+// Attach a click event listener to each header cell
+headerCells.forEach((headerCell, index) => {
+  headerCell.addEventListener('click', () => {
+    // Extract the column index of the clicked header cell
+    const clickedColumnIndex = index;
+
+    // Toggle the sort order for the clicked column
+    if (sortOrders[clickedColumnIndex] === 'asc') {
+      sortOrders[clickedColumnIndex] = 'desc';
+    } else {
+      sortOrders[clickedColumnIndex] = 'asc';
+    }
+
+    // Sort the rows based on the values in the clicked column and the sort order
+    const sortedRows = Array.from(tableRows).sort((rowA, rowB) => {
+      const valueA = rowA.cells[clickedColumnIndex].textContent;
+      const valueB = rowB.cells[clickedColumnIndex].textContent;
+      const sortOrder = sortOrders[clickedColumnIndex];
+      const compareResult = valueA.localeCompare(valueB, undefined, { numeric: true });
+      return sortOrder === 'asc' ? compareResult : -compareResult;
+    });
+
+    // Rebuild the table in the sorted order
+    tableBody.append(...sortedRows);
+  });
+});
+
+</script>
+
+</body>
+</html>
+
+
+
+
+-------------------------------------------------------------------------------------------------------------------------------
+
+[
+  {"id":1,"name":"Arun","email":"arun@gmail.com","phone":"9876543210","date":"2026-01-10"},
+  {"id":2,"name":"Bala","email":"bala@gmail.com","phone":"9123456780","date":"2026-01-15"},
+  {"id":3,"name":"Charan","email":"charan@gmail.com","phone":"9012345678","date":"2026-02-01"},
+  {"id":4,"name":"Divya","email":"divya@gmail.com","phone":"9988776655","date":"2026-02-05"},
+  {"id":5,"name":"Elan","email":"elan@gmail.com","phone":"9090909090","date":"2026-02-10"}
+]
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AJAX JSON Table</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: Arial; padding:20px; }
+        table { border-collapse: collapse; width:100%; margin-top:15px;}
+        th, td { border:1px solid #ccc; padding:8px; text-align:left; }
+        th { cursor:pointer; background:#f2f2f2; }
+        .arrow { font-size:12px; margin-left:5px; }
+        .top-bar { display:flex; gap:10px; flex-wrap:wrap; }
+        input { padding:5px; }
+        button { padding:6px 10px; cursor:pointer; }
+    </style>
+</head>
+<body>
+
+<h2>Data Rendering using AJAX + JSON</h2>
+
+<div class="top-bar">
+    <input type="text" id="search" placeholder="Global Search">
+    <input type="date" id="startDate">
+    <input type="date" id="endDate">
+    <button id="dateFilter">Submit</button>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th data-column="id">ID <span class="arrow"></span></th>
+            <th data-column="name">Name <span class="arrow"></span></th>
+            <th data-column="email">Email <span class="arrow"></span></th>
+            <th data-column="phone">Phone <span class="arrow"></span></th>
+            <th data-column="date">Date <span class="arrow"></span></th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let tableData = [];
+let sortOrder = {};
+let originalData = [];
+
+$(document).ready(function(){
+
+    // AJAX Load JSON
+    $.ajax({
+        url: "data.json",
+        method: "GET",
+        dataType: "json",
+        success: function(data){
+            tableData = data;
+            originalData = data;
+            renderTable(data);
+        }
+    });
+
+    // Render Function
+    function renderTable(data){
+        let rows = "";
+        $.each(data, function(index, item){
+            rows += `<tr>
+                        <td>${item.id}</td>
+                        <td>${item.name}</td>
+                        <td>${item.email}</td>
+                        <td>${item.phone}</td>
+                        <td>${item.date}</td>
+                    </tr>`;
+        });
+        $("#tableBody").html(rows);
+    }
+
+    // Global Search
+    $("#search").on("keyup", function(){
+        let value = $(this).val().toLowerCase();
+        let filtered = originalData.filter(item =>
+            Object.values(item).some(val =>
+                String(val).toLowerCase().includes(value)
+            )
+        );
+        tableData = filtered;
+        renderTable(filtered);
+    });
+
+    // Date Filter
+    $("#dateFilter").click(function(){
+        let start = $("#startDate").val();
+        let end = $("#endDate").val();
+
+        let filtered = originalData.filter(item => {
+            if(start && item.date < start) return false;
+            if(end && item.date > end) return false;
+            return true;
+        });
+
+        tableData = filtered;
+        renderTable(filtered);
+    });
+
+    // Column Sorting
+    $("th").click(function(){
+        let column = $(this).data("column");
+
+        sortOrder[column] = !sortOrder[column];
+
+        tableData.sort(function(a,b){
+            if(a[column] < b[column]) return sortOrder[column] ? -1 : 1;
+            if(a[column] > b[column]) return sortOrder[column] ? 1 : -1;
+            return 0;
+        });
+
+        $(".arrow").html("");
+        $(this).find(".arrow").html(sortOrder[column] ? "▲" : "▼");
+
+        renderTable(tableData);
+    });
+
+});
+</script>
+
+</body>
+</html>
+
+
+------------------------------------------
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AJAX JSON Table</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+        th { cursor: pointer; background: #f4f4f4; }
+        .sort-icon { margin-left: 5px; font-size: 12px; }
+        .controls { margin-bottom: 15px; }
+        input { padding: 5px; margin-right: 5px; }
+    </style>
+</head>
+
+<body>
+
+<h2>Data Rendering using AJAX + JSON</h2>
+
+<div class="controls">
+    <input type="text" id="globalSearch" placeholder="Global Search">
+
+    <input type="date" id="startDate">
+    <input type="date" id="endDate">
+
+    <button id="submitBtn">Submit</button>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th data-column="id">ID <span class="sort-icon"></span></th>
+            <th data-column="name">Name <span class="sort-icon"></span></th>
+            <th data-column="email">Email <span class="sort-icon"></span></th>
+            <th data-column="phone">Phone <span class="sort-icon"></span></th>
+            <th data-column="date">Date <span class="sort-icon"></span></th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let originalData = [];
+let filteredData = [];
+let currentSort = { column: null, order: "asc" };
+let dateFilterActive = false;
+
+$(document).ready(function () {
+
+    $.ajax({
+        url: "data.json",
+        method: "GET",
+        success: function (data) {
+            originalData = data;
+            filteredData = [...data];
+            renderTable(filteredData);
+        }
+    });
+
+    // Global Search (Live)
+    $("#globalSearch").on("keyup", function () {
+        applySearch();
+    });
+
+    // Date filter only when Submit clicked
+    $("#submitBtn").click(function () {
+        dateFilterActive = true;
+        applyFilters();
+    });
+
+    // Sorting
+    $("th").click(function () {
+        let column = $(this).data("column");
+
+        if (currentSort.column === column) {
+            currentSort.order = currentSort.order === "asc" ? "desc" : "asc";
+        } else {
+            currentSort.column = column;
+            currentSort.order = "asc";
+        }
+
+        applyFilters();
+        updateSortIcons();
+    });
+});
+
+function applySearch() {
+    let searchText = $("#globalSearch").val().toLowerCase();
+
+    filteredData = originalData.filter(row =>
+        row.id.toString().includes(searchText) ||
+        row.name.toLowerCase().includes(searchText) ||
+        row.email.toLowerCase().includes(searchText) ||
+        row.phone.includes(searchText)
+    );
+
+    if (dateFilterActive) applyDateFilter();
+
+    applySorting();
+    renderTable(filteredData);
+}
+
+function applyFilters() {
+    filteredData = [...originalData];
+
+    applySearch();
+}
+
+function applyDateFilter() {
+    let startDate = $("#startDate").val();
+    let endDate = $("#endDate").val();
+
+    if (!startDate && !endDate) return;
+
+    filteredData = filteredData.filter(row => {
+        let rowDate = row.date;
+
+        if (startDate && rowDate < startDate) return false;
+        if (endDate && rowDate > endDate) return false;
+
+        return true;
+    });
+}
+
+function applySorting() {
+    if (!currentSort.column) return;
+
+    filteredData.sort((a, b) => {
+
+        let valA = a[currentSort.column];
+        let valB = b[currentSort.column];
+
+        // Numeric sort for ID
+        if (currentSort.column === "id") {
+            valA = Number(valA);
+            valB = Number(valB);
+        }
+
+        if (currentSort.order === "asc") {
+            return valA > valB ? 1 : -1;
+        } else {
+            return valA < valB ? 1 : -1;
+        }
+    });
+}
+
+function renderTable(data) {
+    let html = "";
+
+    if (data.length === 0) {
+        html = "<tr><td colspan='5'>No records found</td></tr>";
+    } else {
+        data.forEach(row => {
+            html += `
+                <tr>
+                    <td>${row.id}</td>
+                    <td>${row.name}</td>
+                    <td>${row.email}</td>
+                    <td>${row.phone}</td>
+                    <td>${row.date}</td>
+                </tr>
+            `;
+        });
+    }
+
+    $("#tableBody").html(html);
+}
+
+function updateSortIcons() {
+    $(".sort-icon").text("");
+
+    if (currentSort.column) {
+        let icon = currentSort.order === "asc" ? "" : "";
+        $(`th[data-column='${currentSort.column}'] .sort-icon`).text(icon);
+    }
+}
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-------------------------------------
+
+
+
+[
+  {
+    "id": 1,
+    "name": "Rahul",
+    "email": "rahul@gmail.com",
+    "mobile": "9876543210",
+    "city": "Chennai",
+    "date": "2026-02-01"
+  },
+  {
+    "id": 2,
+    "name": "Priya",
+    "email": "priya@gmail.com",
+    "mobile": "8765432109",
+    "city": "Coimbatore",
+    "date": "2026-02-05"
+  },
+  {
+    "id": 3,
+    "name": "Arun",
+    "email": "arun@gmail.com",
+    "mobile": "7654321098",
+    "city": "Madurai",
+    "date": "2026-02-08"
+  },
+  {
+    "id": 4,
+    "name": "Divya",
+    "email": "divya@gmail.com",
+    "mobile": "6543210987",
+    "city": "Salem",
+    "date": "2026-02-10"
+  }
+]
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advanced AJAX Filter</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    padding:20px;
+    background:#f4f4f4;
+}
+
+input{
+    padding:6px;
+    margin:5px;
+}
+
+table{
+    width:100%;
+    border-collapse: collapse;
+    background:white;
+}
+
+th,td{
+    padding:8px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+</style>
+
+</head>
+<body>
+
+<h2>User Data with Filters (No Refresh)</h2>
+
+<!-- Global Search -->
+<input type="text" id="search" placeholder="Global Search">
+
+<!-- Date Filters -->
+Start Date:
+<input type="date" id="startDate">
+
+End Date:
+<input type="date" id="endDate">
+
+<br><br>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Email</th>
+<th>Mobile</th>
+<th>City</th>
+<th>Date</th>
+</tr>
+
+<!-- Column Filters -->
+<tr>
+<th><input type="text" class="columnFilter" data-column="id"></th>
+<th><input type="text" class="columnFilter" data-column="name"></th>
+<th><input type="text" class="columnFilter" data-column="email"></th>
+<th><input type="text" class="columnFilter" data-column="mobile"></th>
+<th><input type="text" class="columnFilter" data-column="city"></th>
+<th></th>
+</tr>
+
+</thead>
+
+<tbody id="tableData">
+</tbody>
+</table>
+
+<script>
+
+let originalData = [];
+
+$(document).ready(function(){
+
+    $.getJSON("data.json", function(data){
+        originalData = data;
+        renderTable(data);
+    });
+
+    // Global search
+    $("#search").on("keyup", filterData);
+
+    // Column filter
+    $(".columnFilter").on("keyup", filterData);
+
+    // Date filter
+    $("#startDate, #endDate").on("change", filterData);
+
+});
+
+
+function renderTable(data){
+
+    let rows = "";
+
+    $.each(data, function(i, user){
+        rows += `<tr>
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.mobile}</td>
+            <td>${user.city}</td>
+            <td>${user.date}</td>
+        </tr>`;
+    });
+
+    $("#tableData").html(rows);
+}
+
+
+function filterData(){
+
+    let searchValue = $("#search").val().toLowerCase();
+    let startDate = $("#startDate").val();
+    let endDate = $("#endDate").val();
+
+    let filtered = originalData.filter(function(user){
+
+        // Global search
+        let matchSearch =
+            user.name.toLowerCase().includes(searchValue) ||
+            user.email.toLowerCase().includes(searchValue) ||
+            user.mobile.includes(searchValue) ||
+            user.city.toLowerCase().includes(searchValue) ||
+            user.id.toString().includes(searchValue);
+
+        // Column filters
+        let columnMatch = true;
+
+        $(".columnFilter").each(function(){
+            let column = $(this).data("column");
+            let value = $(this).val().toLowerCase();
+
+            if(value && !user[column].toString().toLowerCase().includes(value)){
+                columnMatch = false;
+            }
+        });
+
+        // Date filter
+        let dateMatch = true;
+
+        if(startDate && user.date < startDate){
+            dateMatch = false;
+        }
+
+        if(endDate && user.date > endDate){
+            dateMatch = false;
+        }
+
+        return matchSearch && columnMatch && dateMatch;
+
+    });
+
+    renderTable(filtered);
+}
+
+</script>
+
+</body>
+</html>
+
+----------------------------------------------------------------------------------------------------
+
+<?php
+// Original columns (like table column1 and column2)
+$data = [
+    "column1" => "hi",
+    "column2" => "9876543210"
+];
+
+// Rename using PHP alias (reference)
+$username =& $data["column1"];
+$phone    =& $data["column2"];
+
+// Include other pages
+include "pg1.php";
+include "pg2.php";
+?>
+
+
+<?php
+echo "<h3>PG1</h3>";
+echo "Welcome " . $username . "<br>";
+echo "Phone: " . $phone . "<br>";
+?>
+
+
+
+<?php
+echo "<h3>PG2</h3>";
+echo "Welcome " . $username . "<br>";
+echo "Phone: " . $phone . "<br>";
+?>
+
+
+
+----------------------------------------
+$user = [
+    "column1" => "Nambi",
+    "column2" => "9876543210"
+];
+
+
+$user = [
+    "username" => $user["column1"],
+    "phone"    => $user["column2"]
+];
+
+
+$username = $user["column1"];
+$phone    = $user["column2"];
+-----------------------------------------------
+<?php
+// ----------------------------
+// ORIGINAL TABLE DATA (Before)
+// ----------------------------
+$row = [
+    "column1" => "Nambivelnadhan",
+    "column2" => "9876543210"
+];
+
+// ----------------------------
+// ALIAS (Rename Using PHP)
+// ----------------------------
+$username =& $row["column1"];   // column1 → username
+$phone    =& $row["column2"];   // column2 → phone
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Alias Concept Demo</title>
+</head>
+<body>
+
+<h2>Before (Original Columns)</h2>
+<table border="1" cellpadding="10">
+    <tr>
+        <th>column1</th>
+        <th>column2</th>
+    </tr>
+    <tr>
+        <td><?php echo $row["column1"]; ?></td>
+        <td><?php echo $row["column2"]; ?></td>
+    </tr>
+</table>
+
+<br><br>
+
+<h2>After (Renamed Using PHP Alias)</h2>
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Username</th>
+        <th>Phone</th>
+    </tr>
+    <tr>
+        <td><?php echo $username; ?></td>
+        <td><?php echo $phone; ?></td>
+    </tr>
+</table>
+
+<br><br>
+
+<?php
+// Include other pages
+include "pg1.php";
+include "pg2.php";
+?>
+
+</body>
+</html>
+
+----------------------------------------------------------
+----------------------------------------------------------
+----------------------------------------------------------
+----------------------------------------------------------
+----------------------------------------------------------
+
+
+changed column name using alias 
+<?php
+
+$row = [
+    "column1" => "Nambivelnadhan",
+    "column2" => "9876543210"
+];
+
+
+$username =& $row["column1"];  
+$phone    =& $row["column2"];   
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Alias Concept Demo</title>
+</head>
+<body>
+
+<h2> Original Columns</h2>
+<table border="1" cellpadding="10">
+    <tr>
+        <th>column1</th>
+        <th>column2</th>
+    </tr>
+    <tr>
+        <td><?php echo $row["column1"]; ?></td>
+        <td><?php echo $row["column2"]; ?></td>
+    </tr>
+</table>
+
+<br><br>
+
+<h2> Rename</h2>
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Username</th>
+        <th>Phone</th>
+    </tr>
+    <tr>
+        <td><?php echo $username; ?></td>
+        <td><?php echo $phone; ?></td>
+    </tr>
+</table>
+
+<br><br>
+
+
+
+</body>
+</html>
+
+--------------------
+--------------------
+-----------------
+-
+--------
+
+<?php
+$variable = "Content";
+$alias = &$variable; // $alias is an alias (reference) to $variable
+
+echo $variable; // Output: Content
+echo $alias;    // Output: Content
+
+$alias = "New Content"; // Modifying the alias modifies the original
+
+echo $variable; // Output: New Content
+?>
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+1 alis json
+
+{
+    "fname": "fname",
+    "mobile": "mobile"
+}
+
+
+2.alias php
+
+
+<?php
+
+function getAlias() {
+    return json_decode(file_get_contents("alias.json"), true);
+}
+
+function updateAlias($newAlias) {
+    file_put_contents("alias.json", json_encode($newAlias, JSON_PRETTY_PRINT));
+}
+
+function applyAlias($data) {
+    $alias = getAlias();
+    $newData = [];
+
+    foreach ($data as $key => $value) {
+        $newKey = isset($alias[$key]) ? $alias[$key] : $key;
+        $newData[$newKey] = $value;
+    } 
+
+    return $newData;
+}
+?>
+
+3.admin
+
+<?php
+include "alias.php";
+
+$data = [
+    "fname" => "Nambi",
+    "mobile" => "9876543210"
+];
+
+$alias = getAlias();
+?>
+
+<table border="1">
+<tr>
+    <th><?php echo $alias["fname"]; ?></th>
+    <th><?php echo $alias["mobile"]; ?></th>
+</tr>
+<tr>
+    <td><?php echo $data["fname"]; ?></td>
+    <td><?php echo $data["mobile"]; ?></td>
+</tr>
+</table>
+
+<a href="edit_alias.php">Edit Column Names</a>
+
+
+4.edit
+
+<?php
+include "alias.php";
+
+if(isset($_POST['update'])) {
+
+    $newAlias = [
+        "fname" => $_POST['fname_alias'],
+        "mobile" => $_POST['mobile_alias']
+    ];
+
+    updateAlias($newAlias);
+
+    header("Location: admin.php");
+}
+?>
+
+<form method="post">
+    Fname Alias: <input type="text" name="fname_alias"><br><br>
+    Mobile Alias: <input type="text" name="mobile_alias"><br><br>
+
+    <button type="submit" name="update">Update</button>
+</form>
